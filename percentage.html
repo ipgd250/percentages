@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Simple Percentage Tool | Two-Way Math</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(145deg, #e9eef3 0%, #dbe2ea 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 1.5rem;
+    }
+
+    .tool {
+      max-width: 650px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 2.5rem;
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      transition: all 0.2s;
+    }
+
+    .title-section {
+      background: #1f2e3a;
+      padding: 1.5rem 2rem;
+      text-align: center;
+    }
+
+    .title-section h1 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: white;
+      letter-spacing: -0.3px;
+    }
+
+    .title-section p {
+      color: #bcd0df;
+      font-size: 0.85rem;
+      margin-top: 0.4rem;
+    }
+
+    .content {
+      padding: 2rem 1.8rem 2rem 1.8rem;
+    }
+
+    .mode-switch {
+      display: flex;
+      background: #f0f4f9;
+      border-radius: 60px;
+      padding: 0.3rem;
+      margin-bottom: 2rem;
+    }
+
+    .mode-btn {
+      flex: 1;
+      text-align: center;
+      padding: 0.7rem 0;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: 0.2s;
+      background: transparent;
+      color: #3a5468;
+      border: none;
+      font-family: inherit;
+    }
+
+    .mode-btn.active {
+      background: white;
+      color: #1f2e3a;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      border: 1px solid #dfe6ef;
+    }
+
+    .input-group {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #4c6a7e;
+      margin-bottom: 0.5rem;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      font-size: 1.2rem;
+      font-weight: 500;
+      border: 2px solid #e2e8f0;
+      border-radius: 1.8rem;
+      background: white;
+      transition: 0.2s;
+      outline: none;
+      font-family: monospace;
+    }
+
+    .input-field:focus {
+      border-color: #2c6c8f;
+      box-shadow: 0 0 0 3px rgba(44, 108, 143, 0.1);
+    }
+
+    .result-area {
+      background: #f7fafd;
+      border-radius: 1.8rem;
+      padding: 1.2rem 1.5rem;
+      margin: 1.8rem 0 1rem;
+      border: 1px solid #e6edf4;
+    }
+
+    .result-value {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: #1d5e7a;
+      word-break: break-word;
+      font-family: monospace;
+      letter-spacing: -0.5px;
+    }
+
+    .explanation {
+      font-size: 0.8rem;
+      color: #5c7182;
+      margin-top: 0.7rem;
+      padding-top: 0.7rem;
+      border-top: 1px dashed #d0dee9;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+
+    .small-note {
+      font-size: 0.7rem;
+      text-align: center;
+      color: #8aa0b0;
+      margin-top: 1.2rem;
+    }
+
+    button {
+      background: #1f2e3a;
+      border: none;
+      padding: 0.7rem 1.2rem;
+      border-radius: 2rem;
+      color: white;
+      font-weight: 500;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: 100%;
+      margin-top: 0.5rem;
+    }
+
+    button:hover {
+      background: #2d4457;
+      transform: scale(0.98);
+    }
+
+    @media (max-width: 500px) {
+      .content {
+        padding: 1.5rem;
+      }
+      .result-value {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="tool">
+  <div class="title-section">
+    <h1>⚖️ Percentage Tool</h1>
+    <p>Find a percentage of a number · Find what percent one number is of another</p>
+  </div>
+  <div class="content">
+    <div class="mode-switch">
+      <button class="mode-btn active" data-mode="percentOf">📘 % of a number</button>
+      <button class="mode-btn" data-mode="whatPercent">🧮 What percent?</button>
+    </div>
+
+    <div id="modePercentOf" class="mode-panel">
+      <div class="input-group">
+        <label>🔢 Base number (total)</label>
+        <input type="number" id="baseTotal" class="input-field" value="200" step="any" placeholder="e.g., 200">
+      </div>
+      <div class="input-group">
+        <label>📊 Percentage (%)</label>
+        <input type="number" id="percValue" class="input-field" value="25" step="any" placeholder="e.g., 25">
+      </div>
+      <button id="calcPercentOfBtn">Calculate → show result</button>
+      <div class="result-area" id="percentOfResultArea">
+        <div style="font-size: 0.75rem; font-weight: 500; margin-bottom: 6px;">✨ Result</div>
+        <div class="result-value" id="percentOfResult">—</div>
+        <div class="explanation" id="percentOfExplanation">Fill in the numbers and press calculate.</div>
+      </div>
+    </div>
+
+    <div id="modeWhatPercent" class="mode-panel" style="display: none;">
+      <div class="input-group">
+        <label>🔸 Whole / total value (reference number)</label>
+        <input type="number" id="wholeValue" class="input-field" value="200" step="any" placeholder="e.g., 200">
+      </div>
+      <div class="input-group">
+        <label>🔹 Part value (the number you have)</label>
+        <input type="number" id="partValue" class="input-field" value="50" step="any" placeholder="e.g., 50">
+      </div>
+      <button id="calcWhatPercentBtn">Calculate → find percentage</button>
+      <div class="result-area" id="whatPercentResultArea">
+        <div style="font-size: 0.75rem; font-weight: 500; margin-bottom: 6px;">📈 Percentage result</div>
+        <div class="result-value" id="whatPercentResult">—</div>
+        <div class="explanation" id="whatPercentExplanation">Enter the whole and the part, then calculate.</div>
+      </div>
+    </div>
+
+    <div class="small-note">
+      💡 Instant step-by-step derivation — shows exactly how the number is obtained.
+    </div>
+  </div>
+</div>
+
+<script>
+  const modePercentDiv = document.getElementById('modePercentOf');
+  const modeWhatDiv = document.getElementById('modeWhatPercent');
+  const modeBtns = document.querySelectorAll('.mode-btn');
+
+  const baseTotalInput = document.getElementById('baseTotal');
+  const percValueInput = document.getElementById('percValue');
+  const calcPercentOfBtn = document.getElementById('calcPercentOfBtn');
+  const percentOfResultSpan = document.getElementById('percentOfResult');
+  const percentOfExplanationDiv = document.getElementById('percentOfExplanation');
+
+  const wholeValueInput = document.getElementById('wholeValue');
+  const partValueInput = document.getElementById('partValue');
+  const calcWhatPercentBtn = document.getElementById('calcWhatPercentBtn');
+  const whatPercentResultSpan = document.getElementById('whatPercentResult');
+  const whatPercentExplanationDiv = document.getElementById('whatPercentExplanation');
+
+  function formatNumber(value) {
+    if (value === null || isNaN(value)) return '0';
+    let num = parseFloat(value);
+    if (isNaN(num)) return '0';
+    if (Math.abs(num) < 1e-9 && num !== 0) num = 0;
+    let str = num.toFixed(5).replace(/\.?0+$/, '');
+    if (str === '-0') str = '0';
+    return str;
+  }
+
+  function computePercentOf() {
+    let totalRaw = baseTotalInput.value.trim();
+    let percentRaw = percValueInput.value.trim();
+
+    if (totalRaw === "") totalRaw = "0";
+    if (percentRaw === "") percentRaw = "0";
+
+    let total = parseFloat(totalRaw);
+    let percent = parseFloat(percentRaw);
+
+    if (isNaN(total)) total = 0;
+    if (isNaN(percent)) percent = 0;
+
+    const resultValue = (percent / 100) * total;
+    const formattedResult = formatNumber(resultValue);
+    const formattedTotal = formatNumber(total);
+    const formattedPercent = formatNumber(percent);
+
+    let stepDetails = '';
+    if (total === 0 && percent !== 0) {
+      stepDetails = `⚠️ Base number is zero: 0% of 0 is 0.`;
+    } else if (percent === 0) {
+      stepDetails = `0% of any number equals 0. Formula: (0 ÷ 100) × ${formattedTotal} = 0 × ${formattedTotal} = 0.`;
+    } else {
+      stepDetails = `Step 1: Write the percentage as a fraction: ${formattedPercent}% = ${formattedPercent} / 100 = ${formatNumber(percent/100)}<br>`;
+      stepDetails += `Step 2: Multiply by the base number: ${formatNumber(percent/100)} × ${formattedTotal}<br>`;
+      stepDetails += `Step 3: Result = ${formattedResult}<br>`;
+      stepDetails += `🔢 Formula: (${formattedPercent} ÷ 100) × ${formattedTotal} = ${formattedResult}`;
+    }
+
+    percentOfResultSpan.innerHTML = formattedResult;
+    percentOfExplanationDiv.innerHTML = stepDetails;
+  }
+
+  function computeWhatPercent() {
+    let wholeRaw = wholeValueInput.value.trim();
+    let partRaw = partValueInput.value.trim();
+
+    if (wholeRaw === "") wholeRaw = "1";
+    if (partRaw === "") partRaw = "0";
+
+    let whole = parseFloat(wholeRaw);
+    let part = parseFloat(partRaw);
+
+    if (isNaN(whole)) whole = 1;
+    if (isNaN(part)) part = 0;
+
+    let resultPercent = 0;
+    let explanation = '';
+
+    if (whole === 0) {
+      explanation = `❌ Division by zero: Whole (total) cannot be zero. Please enter a valid whole number greater than zero.`;
+      whatPercentResultSpan.innerHTML = 'Error';
+      whatPercentExplanationDiv.innerHTML = explanation;
+      return;
+    }
+
+    resultPercent = (part / whole) * 100;
+    const formattedPercent = formatNumber(resultPercent);
+    const formattedPart = formatNumber(part);
+    const formattedWhole = formatNumber(whole);
+
+    explanation = `Step 1: The question: "${formattedPart} is what percent of ${formattedWhole}?"<br>`;
+    explanation += `Step 2: Use formula → percentage = (part ÷ whole) × 100<br>`;
+    explanation += `Step 3: (${formattedPart} ÷ ${formattedWhole}) = ${formatNumber(part/whole)}<br>`;
+    explanation += `Step 4: Multiply by 100 → ${formatNumber(part/whole)} × 100 = ${formattedPercent}<br>`;
+    explanation += `✨ Therefore, ${formattedPart} is <strong>${formattedPercent}%</strong> of ${formattedWhole}.`;
+
+    if (part === 0) {
+      explanation = `0 divided by any non-zero number is 0. 0 is 0% of ${formattedWhole}. Formula: (0 ÷ ${formattedWhole}) × 100 = 0%.`;
+    }
+    if (part === whole && whole !== 0) {
+      explanation = `When part equals whole, fraction = 1 → 1 × 100 = 100%. ${formattedPart} is 100% of ${formattedWhole}.`;
+    }
+
+    whatPercentResultSpan.innerHTML = `${formattedPercent}%`;
+    whatPercentExplanationDiv.innerHTML = explanation;
+  }
+
+  let currentMode = 'percentOf';
+
+  function setActiveMode(mode) {
+    currentMode = mode;
+    if (mode === 'percentOf') {
+      modePercentDiv.style.display = 'block';
+      modeWhatDiv.style.display = 'none';
+      modeBtns.forEach(btn => {
+        if (btn.getAttribute('data-mode') === 'percentOf') {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+      computePercentOf();
+    } else {
+      modePercentDiv.style.display = 'none';
+      modeWhatDiv.style.display = 'block';
+      modeBtns.forEach(btn => {
+        if (btn.getAttribute('data-mode') === 'whatPercent') {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+      computeWhatPercent();
+    }
+  }
+
+  modeBtns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const mode = btn.getAttribute('data-mode');
+      if (mode === 'percentOf') setActiveMode('percentOf');
+      else if (mode === 'whatPercent') setActiveMode('whatPercent');
+    });
+  });
+
+  function attachAutoUpdate() {
+    baseTotalInput.addEventListener('input', () => {
+      if (currentMode === 'percentOf') computePercentOf();
+    });
+    percValueInput.addEventListener('input', () => {
+      if (currentMode === 'percentOf') computePercentOf();
+    });
+    calcPercentOfBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      computePercentOf();
+    });
+
+    wholeValueInput.addEventListener('input', () => {
+      if (currentMode === 'whatPercent') computeWhatPercent();
+    });
+    partValueInput.addEventListener('input', () => {
+      if (currentMode === 'whatPercent') computeWhatPercent();
+    });
+    calcWhatPercentBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      computeWhatPercent();
+    });
+  }
+
+  function init() {
+    setActiveMode('percentOf');
+    computePercentOf();
+    computeWhatPercent();
+    attachAutoUpdate();
+  }
+
+  init();
+</script>
+</body>
+</html>
